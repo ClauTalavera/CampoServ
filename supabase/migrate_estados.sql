@@ -1,0 +1,4 @@
+-- OBSOLETO — no ejecutar.
+-- Este archivo agregaba PENDIENTE y EN_CAMINO (fuera del PDF).
+-- Usa en su lugar: supabase/migrate_estados_pdf.sql
+-- Luego: supabase/seed_demo.sql

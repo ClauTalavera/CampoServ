@@ -19,6 +19,7 @@ mobile/.packages
 web/.env
 web/.env.*
 !web/.env.example
+docs/credenciales-prueba.md
 
 # IDE / SO
 .DS_Store
