@@ -5,6 +5,50 @@
 	let { data, form }: PageProps = $props();
 
 	const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chihuahua' });
+
+	let fecha = $state(form?.fecha_programada ?? hoy);
+	let avisoFeriado = $state<string | null>(null);
+	let consultandoFeriado = $state(false);
+
+	function avisoDesdeCache(fechaISO: string): string | null {
+		const nombre = data.feriadosPorFecha[fechaISO];
+		if (!nombre) return null;
+		const [y, m, d] = fechaISO.split('-');
+		return `⚠️ El ${d}/${m}/${y} es día feriado: ${nombre}`;
+	}
+
+	async function revisarFeriado(fechaISO: string) {
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaISO)) {
+			avisoFeriado = null;
+			return;
+		}
+
+		const anio = Number(fechaISO.slice(0, 4));
+		if (data.feriadosAnios.includes(anio)) {
+			avisoFeriado = avisoDesdeCache(fechaISO);
+			return;
+		}
+
+		// Año fuera de la precarga: consulta API (cache por año en el servidor).
+		consultandoFeriado = true;
+		try {
+			const res = await fetch(`/api/feriados?fecha=${encodeURIComponent(fechaISO)}`);
+			if (!res.ok) {
+				avisoFeriado = null;
+				return;
+			}
+			const body = (await res.json()) as { aviso?: string | null };
+			avisoFeriado = body.aviso ?? null;
+		} catch {
+			avisoFeriado = null;
+		} finally {
+			consultandoFeriado = false;
+		}
+	}
+
+	$effect(() => {
+		void revisarFeriado(fecha);
+	});
 </script>
 
 <main class="min-h-screen bg-[var(--sinsa-mist)]">
@@ -15,7 +59,8 @@
 			<div class="mb-3 h-1 w-16 rounded-full bg-[var(--sinsa-green)]"></div>
 			<h2 class="text-lg font-semibold text-[var(--sinsa-navy)]">Crear orden de servicio</h2>
 			<p class="mt-1 text-sm text-[var(--sinsa-grey)]">
-				Al guardar se consulta el clima (Open-Meteo). Si la API falla, la orden se crea igual.
+				Al guardar se consulta el clima (Open-Meteo) y se avisa si la fecha es feriado en México
+				(Nager.Date). Si alguna API falla, la orden se crea igual.
 			</p>
 
 			{#if data.plantas.length === 0}
@@ -75,9 +120,19 @@
 						class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
 						type="date"
 						name="fecha_programada"
-						value={form?.fecha_programada ?? hoy}
+						bind:value={fecha}
 						required
 					/>
+					{#if consultandoFeriado}
+						<p class="mt-2 text-sm text-[var(--sinsa-grey)]">Revisando feriados…</p>
+					{:else if avisoFeriado}
+						<p
+							class="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-950"
+							role="status"
+						>
+							{avisoFeriado}
+						</p>
+					{/if}
 				</label>
 
 				<label class="block">

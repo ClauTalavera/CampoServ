@@ -153,6 +153,13 @@
 			</p>
 		{/if}
 
+		{#if data.avisoFeriado}
+			<p class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+				<strong>HU-17 · Feriado.</strong>
+				{data.avisoFeriado}
+			</p>
+		{/if}
+
 		{#if avisoRealtime}
 			<p class="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-800">
 				{avisoRealtime}

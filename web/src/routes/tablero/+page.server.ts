@@ -45,6 +45,7 @@ export const load: PageServerLoad = async ({ parent, url, locals: { supabase }, 
 		creada: url.searchParams.get('creada'),
 		alertaClima: url.searchParams.get('alerta_clima') === '1',
 		climaNoDisponible: url.searchParams.get('clima') === 'na',
+		avisoFeriado: url.searchParams.get('aviso_feriado'),
 		filtro,
 		ordenes: (ordenes ?? []) as OrdenTablero[],
 		error: error?.message ?? null

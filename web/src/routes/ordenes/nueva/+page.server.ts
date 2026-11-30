@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { requireCoordinador } from '#lib/server/guard';
+import { avisoSiFeriado, mapaFeriadosMexico } from '#lib/server/feriados';
 import { fetchPronostico } from '#lib/server/openmeteo';
 import type { Perfil, Planta } from '#lib/types';
 import type { Actions, PageServerLoad } from './$types';
@@ -8,19 +9,25 @@ export const load: PageServerLoad = async ({ parent, locals: { supabase } }) => 
 	const { session, perfil } = await parent();
 	requireCoordinador(session, perfil);
 
-	const [{ data: plantas }, { data: tecnicos }] = await Promise.all([
+	const anioActual = new Date().getFullYear();
+
+	const [{ data: plantas }, { data: tecnicos }, feriados] = await Promise.all([
 		supabase.from('plantas').select('id, nombre, cliente, latitud, longitud').order('nombre'),
 		supabase
 			.from('perfiles')
 			.select('id, nombre, correo, rol')
 			.eq('rol', 'TECNICO')
-			.order('nombre')
+			.order('nombre'),
+		// HU-17: precarga año actual y siguiente (cache en servidor).
+		mapaFeriadosMexico([anioActual, anioActual + 1])
 	]);
 
 	return {
 		perfil,
 		plantas: (plantas ?? []) as Pick<Planta, 'id' | 'nombre' | 'cliente' | 'latitud' | 'longitud'>[],
-		tecnicos: (tecnicos ?? []) as Pick<Perfil, 'id' | 'nombre' | 'correo' | 'rol'>[]
+		tecnicos: (tecnicos ?? []) as Pick<Perfil, 'id' | 'nombre' | 'correo' | 'rol'>[],
+		feriadosPorFecha: feriados.porFecha,
+		feriadosAnios: feriados.aniosDisponibles
 	};
 };
 
@@ -65,7 +72,11 @@ export const actions: Actions = {
 			return fail(400, { ...values, error: 'El técnico seleccionado no es válido.' });
 		}
 
-		const pronostico = await fetchPronostico(planta.latitud, planta.longitud, fecha_programada);
+		// Clima y feriados en paralelo; si fallan, la orden se guarda igual.
+		const [pronostico, avisoFeriado] = await Promise.all([
+			fetchPronostico(planta.latitud, planta.longitud, fecha_programada),
+			avisoSiFeriado(fecha_programada)
+		]);
 
 		const { data: orden, error } = await supabase
 			.from('ordenes')
@@ -96,6 +107,9 @@ export const actions: Actions = {
 		}
 		if (!pronostico.disponible) {
 			qs.set('clima', 'na');
+		}
+		if (avisoFeriado) {
+			qs.set('aviso_feriado', avisoFeriado);
 		}
 		redirect(303, `/tablero?${qs.toString()}`);
 	}

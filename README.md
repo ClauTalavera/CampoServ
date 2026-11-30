@@ -85,6 +85,7 @@ flowchart TB
 | E1 | Nominatim (OSM) | Geocodificar dirección de planta |
 | E2 | Open-Meteo | Pronóstico al crear la orden |
 | E3 | Mosaicos OSM | Mapa y geocerca en el panel |
+| E4 | Nager.Date | Aviso de feriado en México al elegir fecha (HU-17) |
 
 ### Justificación respecto al stack de referencia (§4.3)
 
@@ -158,7 +159,7 @@ El APK queda en `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
 ---
 
-## Historias implementadas (HU-01 … HU-11)
+## Historias implementadas (HU-01 … HU-11 + opcionales)
 
 | ID | Historia | Estado |
 |----|----------|--------|
@@ -173,8 +174,8 @@ El APK queda en `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 | HU-09 | Fotos de evidencia y cierre | Implementada |
 | HU-10 | Enviar reporte por correo (Brevo, servidor) | Implementada |
 | HU-11 | Tablero en tiempo real (Supabase Realtime) | Implementada |
-
-**Extra implementada:** HU-18 (cancelar orden ASIGNADA con motivo desde el panel web).
+| HU-17 | Aviso de día feriado (Nager.Date, México) | Implementada (opcional) |
+| HU-18 | Cancelar orden ASIGNADA con motivo (panel web) | Implementada (opcional) |
 
 Las credenciales de prueba y la bitácora de IA se entregan **por separado** (no en este README).
 
