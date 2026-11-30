@@ -61,6 +61,7 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('dd/MM/yyyy');
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +70,7 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
           IconButton(
             tooltip: 'Cerrar sesión',
             onPressed: _salir,
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout, size: 28),
           ),
         ],
       ),
@@ -78,10 +79,13 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
         children: [
           Container(
             color: SinsaColors.navy,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
             child: Text(
               'Hola, ${widget.perfil.nombre}',
-              style: const TextStyle(color: Colors.white70),
+              style: textTheme.bodyLarge?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
@@ -98,8 +102,14 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
                       ? ListView(
                           padding: const EdgeInsets.all(24),
                           children: [
-                            Text(_error!, style: const TextStyle(color: Colors.red)),
-                            const SizedBox(height: 12),
+                            Text(
+                              _error!,
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: const Color(0xFFB71C1C),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
                             FilledButton(
                               onPressed: _cargar,
                               child: const Text('Reintentar'),
@@ -109,13 +119,13 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
                       : _ordenes.isEmpty
                           ? ListView(
                               physics: const AlwaysScrollableScrollPhysics(),
-                              children: const [
-                                SizedBox(height: 80),
+                              children: [
+                                const SizedBox(height: 80),
                                 Center(
                                   child: Text(
                                     'No tienes órdenes abiertas\n(ASIGNADA / EN_SITIO).',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(color: SinsaColors.grey),
+                                    style: textTheme.bodyLarge,
                                   ),
                                 ),
                               ],
@@ -125,7 +135,7 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
                               padding: const EdgeInsets.all(16),
                               itemCount: _ordenes.length,
                               separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: 12),
                               itemBuilder: (context, i) {
                                 final o = _ordenes[i];
                                 DateTime? fecha;
@@ -134,67 +144,103 @@ class _OrdenesScreenState extends State<OrdenesScreen> {
                                 } catch (_) {}
                                 return Card(
                                   elevation: 0,
+                                  color: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
-                                    side: BorderSide(
-                                      color: SinsaColors.navy.withValues(alpha: 0.08),
+                                    side: const BorderSide(
+                                      color: Color(0xFFCBD5E1),
+                                      width: 1.5,
                                     ),
                                   ),
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.all(16),
-                                    title: Text(
-                                      o.folio,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: SinsaColors.navy,
-                                      ),
-                                    ),
-                                    subtitle: Padding(
-                                      padding: const EdgeInsets.only(top: 6),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () async {
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => OrdenDetalleScreen(
+                                            ordenId: o.id,
+                                          ),
+                                        ),
+                                      );
+                                      await _cargar();
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(18),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(o.planta?.nombre ?? 'Sin planta'),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  o.folio,
+                                                  style: textTheme.titleLarge,
+                                                ),
+                                              ),
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                  vertical: 8,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: colorEstado(o.estado),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  etiquetaEstado(o.estado),
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.w800,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            o.planta?.nombre ?? 'Sin planta',
+                                            style: textTheme.bodyLarge?.copyWith(
+                                              color: SinsaColors.navy,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
                                           Text(
                                             fecha != null
                                                 ? fmt.format(fecha)
                                                 : o.fechaProgramada,
-                                            style: const TextStyle(
-                                              color: SinsaColors.grey,
+                                            style: textTheme.bodyMedium,
+                                          ),
+                                          const SizedBox(height: 14),
+                                          // Toque 1 de ≤3: abrir detalle → check-in.
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: FilledButton(
+                                              onPressed: () async {
+                                                await Navigator.of(context)
+                                                    .push(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        OrdenDetalleScreen(
+                                                      ordenId: o.id,
+                                                    ),
+                                                  ),
+                                                );
+                                                await _cargar();
+                                              },
+                                              child: Text(
+                                                o.estado == 'ASIGNADA'
+                                                    ? 'Abrir · registrar llegada'
+                                                    : 'Abrir orden',
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    trailing: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: colorEstado(o.estado)
-                                            .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(999),
-                                      ),
-                                      child: Text(
-                                        etiquetaEstado(o.estado),
-                                        style: TextStyle(
-                                          color: colorEstado(o.estado),
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                    onTap: () async {
-                                      await Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              OrdenDetalleScreen(ordenId: o.id),
-                                        ),
-                                      );
-                                      await _cargar();
-                                    },
                                   ),
                                 );
                               },

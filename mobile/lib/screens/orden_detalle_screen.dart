@@ -273,65 +273,33 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
         _distanciaM! <= planta.geocercaMetros;
     final fmtHora = DateFormat('dd/MM/yyyy HH:mm');
 
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(title: Text(orden.folio)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: colorEstado(orden.estado).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  etiquetaEstado(orden.estado),
-                  style: TextStyle(
-                    color: colorEstado(orden.estado),
-                    fontWeight: FontWeight.w700,
-                  ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: colorEstado(orden.estado),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                etiquetaEstado(orden.estado),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _card(
-            title: 'Planta',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  planta?.nombre ?? '—',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: SinsaColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  planta?.direccion ?? '—',
-                  style: const TextStyle(color: SinsaColors.grey),
-                ),
-              ],
             ),
           ),
-          _card(
-            title: 'Descripción',
-            child: Text(orden.descripcion),
-          ),
-          _card(
-            title: 'Clima',
-            child: orden.pronosticoDisponible
-                ? Text(
-                    'Máx ${orden.tempMaxC?.toStringAsFixed(0) ?? '—'} °C · '
-                    'Mín ${orden.tempMinC?.toStringAsFixed(0) ?? '—'} °C · '
-                    'Lluvia ${orden.probabilidadLluvia ?? '—'} %',
-                  )
-                : const Text('Pronóstico no disponible'),
-          ),
+          const SizedBox(height: 16),
+          // RNF-06: check-in visible de inmediato (toque 2–3 desde la lista).
           if (orden.estado == 'ASIGNADA') ...[
             _card(
               title: 'Check-in (geocerca ${planta?.geocercaMetros ?? 150} m)',
@@ -343,21 +311,59 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
                         ? 'Distancia: aún sin GPS. Configura ubicación en el emulador.'
                         : 'Distancia actual: ${_distanciaM!.round()} m'
                             '${dentro ? ' · dentro de geocerca' : ' · fuera'}',
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: dentro
+                          ? const Color(0xFF047857)
+                          : SinsaColors.navy,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: _trabajando ? null : _actualizarDistancia,
-                    child: const Text('Actualizar distancia'),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   FilledButton(
                     onPressed: (_trabajando || !dentro) ? null : _checkIn,
                     child: const Text('Registrar llegada'),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: _trabajando ? null : _actualizarDistancia,
+                    child: const Text('Actualizar distancia'),
                   ),
                 ],
               ),
             ),
           ],
+          _card(
+            title: 'Planta',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  planta?.nombre ?? '—',
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  planta?.direccion ?? '—',
+                  style: textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+          _card(
+            title: 'Descripción',
+            child: Text(orden.descripcion, style: textTheme.bodyLarge),
+          ),
+          _card(
+            title: 'Clima',
+            child: Text(
+              orden.pronosticoDisponible
+                  ? 'Máx ${orden.tempMaxC?.toStringAsFixed(0) ?? '—'} °C · '
+                      'Mín ${orden.tempMinC?.toStringAsFixed(0) ?? '—'} °C · '
+                      'Lluvia ${orden.probabilidadLluvia ?? '—'} %'
+                  : 'Pronóstico no disponible',
+              style: textTheme.bodyLarge,
+            ),
+          ),
           if (orden.estado == 'EN_SITIO') ...[
             _card(
               title: 'Evidencias',
@@ -367,15 +373,19 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
                   Text(
                     'Antes: ${_evidencias.any((e) => e.etiqueta == 'ANTES') ? 'OK' : 'pendiente'} · '
                     'Después: ${_evidencias.any((e) => e.etiqueta == 'DESPUES') ? 'OK' : 'pendiente'}',
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: SinsaColors.navy,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   FilledButton(
                     onPressed: _trabajando
                         ? null
                         : () => _tomarFoto('ANTES', source: ImageSource.camera),
                     child: const Text('Foto Antes (cámara)'),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: _trabajando
                         ? null
@@ -383,7 +393,7 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
                             _tomarFoto('ANTES', source: ImageSource.gallery),
                     child: const Text('Antes desde galería'),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   FilledButton(
                     onPressed: _trabajando
                         ? null
@@ -391,7 +401,7 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
                             _tomarFoto('DESPUES', source: ImageSource.camera),
                     child: const Text('Foto Después (cámara)'),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: _trabajando
                         ? null
@@ -410,17 +420,18 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
                   if (orden.horaLlegada != null)
                     Text(
                       'Llegada: ${fmtHora.format(DateTime.parse(orden.horaLlegada!).toLocal())}',
-                      style: const TextStyle(color: SinsaColors.grey),
+                      style: textTheme.bodyLarge,
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: _notas,
                     maxLines: 4,
+                    style: textTheme.bodyLarge?.copyWith(color: SinsaColors.navy),
                     decoration: const InputDecoration(
                       labelText: 'Notas del trabajo',
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   FilledButton(
                     onPressed: _trabajando ? null : _cerrar,
                     child: const Text('Completar orden'),
@@ -435,15 +446,18 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
               color: const Color(0xFFFFEBEE),
               elevation: 0,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       _error!,
-                      style: const TextStyle(color: Color(0xFFB71C1C)),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: const Color(0xFFB71C1C),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: _trabajando
                           ? null
@@ -469,27 +483,28 @@ class _OrdenDetalleScreenState extends State<OrdenDetalleScreen> {
 
   Widget _card({required String title, required Widget child}) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       elevation: 0,
+      color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: SinsaColors.navy.withValues(alpha: 0.08)),
+        side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title.toUpperCase(),
               style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
                 color: SinsaColors.navy,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             child,
           ],
         ),

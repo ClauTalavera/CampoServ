@@ -67,6 +67,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -78,52 +80,53 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    height: 6,
-                    width: 64,
+                    height: 8,
+                    width: 72,
                     decoration: BoxDecoration(
                       color: SinsaColors.green,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'CampoServ',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: SinsaColors.navy,
+                  const SizedBox(height: 20),
+                  Text('CampoServ', style: textTheme.displayLarge),
+                  const SizedBox(height: 8),
+                  Text(
+                    'App del técnico · SINSA',
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: SinsaColors.grey,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'App del técnico · SINSA',
-                    style: TextStyle(color: SinsaColors.grey),
-                  ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 32),
                   TextField(
                     controller: _correo,
                     keyboardType: TextInputType.emailAddress,
+                    style: textTheme.bodyLarge?.copyWith(color: SinsaColors.navy),
                     decoration: const InputDecoration(
                       labelText: 'Correo',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _password,
                     obscureText: true,
+                    style: textTheme.bodyLarge?.copyWith(color: SinsaColors.navy),
                     decoration: const InputDecoration(
                       labelText: 'Contraseña',
                     ),
                     onSubmitted: (_) => _entrar(),
                   ),
                   if (_error != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Text(
                       _error!,
-                      style: const TextStyle(color: Colors.red),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFFB71C1C),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 28),
                   FilledButton(
                     onPressed: _cargando ? null : _entrar,
                     child: Text(_cargando ? 'Entrando…' : 'Entrar'),
