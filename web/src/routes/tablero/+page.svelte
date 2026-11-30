@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import EstadoBadge from '#lib/components/EstadoBadge.svelte';
+	import { MENSAJE_ALERTA_CLIMA } from '#lib/clima';
 	import { formatFecha } from '#lib/format';
 	import { ESTADOS_ORDEN, ETIQUETA_ESTADO, type EstadoOrden } from '#lib/types';
 	import type { PageProps } from './$types';
@@ -138,6 +139,17 @@
 		{#if data.creada}
 			<p class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
 				Orden creada: <strong>{data.creada}</strong>
+			</p>
+		{/if}
+
+		{#if data.alertaClima}
+			<p class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+				<strong>HU-05 · Clima extremo.</strong>
+				{MENSAJE_ALERTA_CLIMA}
+			</p>
+		{:else if data.climaNoDisponible && data.creada}
+			<p class="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+				Pronóstico no disponible para esa fecha; la orden se guardó igual.
 			</p>
 		{/if}
 

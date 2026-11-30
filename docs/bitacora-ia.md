@@ -295,16 +295,16 @@ Priorizar flujo obligatorio del profesor: orden con Open-Meteo → luego tablero
 
 ---
 
-### 2026-11-29 — HU-02 APK firmado de release
+### 2026-11-29 — HU-05 alerta visual de clima extremo
 
 **Prompt:**  
-> Generar APK release firmado, keystore fuera de Git, commit/push, guía Release GitHub v1.0.0.
+> Completar gap HU-05: mostrar alerta si máx > 38 °C o mín < 0 °C.
 
 **Qué hizo la IA:**  
-Confirmó Supabase producción en `config.dart` (sin password en código). Creó keystore JKS + `key.properties` (gitignored), firmó APK v1.0.0, copió a `mobile/releases/CampoServ-v1.0.0.apk`.
+Helper `clima.ts`; aviso en tablero al crear orden y banner + resalte de temps en detalle.
 
 **Decisión clave:**  
-Firma v2 con keystore local; el APK no se sube al repo (solo al Release de GitHub).
+Misma regla del PDF; la orden se crea igual aunque haya alerta.
 
 **Error / resolución:** N/A
 

@@ -90,6 +90,13 @@ export const actions: Actions = {
 			});
 		}
 
-		redirect(303, `/tablero?creada=${encodeURIComponent(orden.folio)}`);
+		const qs = new URLSearchParams({ creada: orden.folio });
+		if (pronostico.alertaExtremo) {
+			qs.set('alerta_clima', '1');
+		}
+		if (!pronostico.disponible) {
+			qs.set('clima', 'na');
+		}
+		redirect(303, `/tablero?${qs.toString()}`);
 	}
 };

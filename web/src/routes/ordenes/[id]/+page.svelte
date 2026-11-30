@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import EstadoBadge from '#lib/components/EstadoBadge.svelte';
+	import { esTemperaturaExtrema, MENSAJE_ALERTA_CLIMA } from '#lib/clima';
 	import { formatFecha, formatFechaHora } from '#lib/format';
 	import type { PageProps } from './$types';
 
@@ -14,6 +15,9 @@
 	const cancelable = $derived(orden.estado === 'ASIGNADA');
 	const canceladaOk = $derived(page.url.searchParams.get('cancelada') === '1');
 	const reporteOk = $derived(page.url.searchParams.get('reporte') === '1');
+	const alertaClima = $derived(
+		orden.pronostico_disponible && esTemperaturaExtrema(orden.temp_max_c, orden.temp_min_c)
+	);
 	let enviandoReporte = $state(false);
 </script>
 
@@ -87,16 +91,30 @@
 				Pronóstico del clima
 			</h3>
 			{#if orden.pronostico_disponible}
+				{#if alertaClima}
+					<p class="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+						<strong>Alerta.</strong>
+						{MENSAJE_ALERTA_CLIMA}
+					</p>
+				{/if}
 				<dl class="mt-3 grid gap-3 sm:grid-cols-3">
 					<div>
 						<dt class="text-xs text-[var(--sinsa-grey)]">Máx.</dt>
-						<dd class="text-lg font-semibold text-[var(--sinsa-navy)]">
+						<dd
+							class="text-lg font-semibold {orden.temp_max_c != null && orden.temp_max_c > 38
+								? 'text-amber-700'
+								: 'text-[var(--sinsa-navy)]'}"
+						>
 							{orden.temp_max_c ?? '—'} °C
 						</dd>
 					</div>
 					<div>
 						<dt class="text-xs text-[var(--sinsa-grey)]">Mín.</dt>
-						<dd class="text-lg font-semibold text-[var(--sinsa-navy)]">
+						<dd
+							class="text-lg font-semibold {orden.temp_min_c != null && orden.temp_min_c < 0
+								? 'text-sky-700'
+								: 'text-[var(--sinsa-navy)]'}"
+						>
 							{orden.temp_min_c ?? '—'} °C
 						</dd>
 					</div>
