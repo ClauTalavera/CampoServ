@@ -310,6 +310,21 @@ Firma v2 con keystore local; el APK no se sube al repo (solo al Release de GitHu
 
 ---
 
+### 2026-11-29 — HU-02 APK firmado de release
+
+**Prompt:**  
+> Generar APK release firmado, keystore fuera de Git, commit/push, guía Release GitHub v1.0.0.
+
+**Qué hizo la IA:**  
+Confirmó Supabase producción en `config.dart` (sin password en código). Creó keystore JKS + `key.properties` (gitignored), firmó APK v1.0.0, copió a `mobile/releases/CampoServ-v1.0.0.apk`.
+
+**Decisión clave:**  
+Firma v2 con keystore local; el APK no se sube al repo (solo al Release de GitHub).
+
+**Error / resolución:** N/A
+
+---
+
 ### 2026-11-29 — Fix evidencias Storage + compresión (RNF-08/09)
 
 **Prompt:**  
