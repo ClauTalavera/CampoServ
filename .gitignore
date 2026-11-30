@@ -34,9 +34,14 @@ mobile/android/local.properties
 mobile/android/app/debug/
 mobile/android/app/profile/
 mobile/android/app/release/
+mobile/android/key.properties
+mobile/android/*.jks
+mobile/android/*.keystore
+mobile/releases/
 *.apk
 *.aab
 *.keystore
+*.jks
 key.properties
 
 # Logs

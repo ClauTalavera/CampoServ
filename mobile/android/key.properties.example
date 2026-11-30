@@ -1,0 +1,7 @@
+# Copia este archivo a key.properties y llena los valores.
+# NUNCA subas key.properties ni el .jks a GitHub.
+
+storePassword=TU_STORE_PASSWORD
+keyPassword=TU_KEY_PASSWORD
+keyAlias=camposerv
+storeFile=camposerv-release.jks
