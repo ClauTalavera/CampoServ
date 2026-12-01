@@ -3,7 +3,7 @@
 
 	let { data, form }: PageProps = $props();
 
-	let correo = $state(form?.correo ?? 'coordinador@sinsa.test');
+	let correo = $state(form?.correo ?? '');
 	let password = $state('');
 </script>
 
@@ -36,14 +36,6 @@
 				{form.error}
 			</p>
 		{/if}
-
-		<div class="mt-4 rounded-lg border border-[var(--sinsa-green)]/40 bg-[#f4faec] px-3 py-2 text-sm text-[var(--sinsa-navy)]">
-			<p class="font-semibold">Cuenta de prueba (coordinadora)</p>
-			<p class="mt-1 break-all">Correo: <code>coordinador@sinsa.test</code></p>
-			<p class="mt-1 text-[var(--sinsa-grey)]">
-				La contraseña está solo en el archivo local de credenciales (no se publica en GitHub).
-			</p>
-		</div>
 
 		<form method="POST" action="?/login" class="mt-6 space-y-4">
 			<label class="block">
