@@ -15,6 +15,12 @@
 	let avisoRealtime = $state<string | null>(null);
 	let estadoCanal = $state<'conectando' | 'en_vivo' | 'error'>('conectando');
 	let refrescando = $state(false);
+	/** Solo oculta en pantalla las SEED-* (datos semilla); no las borra. Por defecto visibles. */
+	let ocultarEjemplo = $state(false);
+
+	const ordenesVisibles = $derived(
+		ocultarEjemplo ? ordenes.filter((o) => !o.folio.startsWith('SEED-')) : ordenes
+	);
 
 	$effect(() => {
 		ordenes = data.ordenes;
@@ -95,9 +101,12 @@
 				<div class="mb-2 h-1 w-16 rounded-full bg-[var(--sinsa-green)]"></div>
 				<h2 class="text-lg font-semibold text-[var(--sinsa-navy)]">Órdenes de servicio</h2>
 				<p class="text-sm text-[var(--sinsa-grey)]">
-					{ordenes.length} orden{ordenes.length === 1 ? '' : 'es'}
+					{ordenesVisibles.length} orden{ordenesVisibles.length === 1 ? '' : 'es'}
 					{#if data.filtro}
 						· filtro: {ETIQUETA_ESTADO[data.filtro as EstadoOrden]}
+					{/if}
+					{#if ocultarEjemplo}
+						· sin ejemplos SEED
 					{/if}
 				</p>
 			</div>
@@ -178,32 +187,45 @@
 			</p>
 		{/if}
 
-		<div class="mb-4 flex flex-wrap gap-2">
-			<a
-				href={hrefFiltro(null)}
-				class="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset
-					{!data.filtro
-					? 'bg-[var(--sinsa-navy)] text-white ring-[var(--sinsa-navy)]'
-					: 'bg-white text-[var(--sinsa-navy)] ring-slate-300 hover:bg-slate-50'}"
-			>
-				Todas
-			</a>
-			{#each ESTADOS_ORDEN as estado}
+		<div class="mb-4 flex flex-wrap items-center gap-3">
+			<div class="flex flex-wrap gap-2">
 				<a
-					href={hrefFiltro(estado)}
+					href={hrefFiltro(null)}
 					class="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset
-						{data.filtro === estado
+						{!data.filtro
 						? 'bg-[var(--sinsa-navy)] text-white ring-[var(--sinsa-navy)]'
 						: 'bg-white text-[var(--sinsa-navy)] ring-slate-300 hover:bg-slate-50'}"
 				>
-					{ETIQUETA_ESTADO[estado]}
+					Todas
 				</a>
-			{/each}
+				{#each ESTADOS_ORDEN as estado}
+					<a
+						href={hrefFiltro(estado)}
+						class="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset
+							{data.filtro === estado
+							? 'bg-[var(--sinsa-navy)] text-white ring-[var(--sinsa-navy)]'
+							: 'bg-white text-[var(--sinsa-navy)] ring-slate-300 hover:bg-slate-50'}"
+					>
+						{ETIQUETA_ESTADO[estado]}
+					</a>
+				{/each}
+			</div>
+			<label
+				class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-[var(--sinsa-navy)] ring-1 ring-slate-300"
+			>
+				<input type="checkbox" class="size-4 accent-[var(--sinsa-navy)]" bind:checked={ocultarEjemplo} />
+				Ocultar órdenes de ejemplo
+			</label>
 		</div>
 
-		{#if ordenes.length === 0}
+		{#if ordenesVisibles.length === 0}
 			<div class="rounded-2xl bg-white p-8 text-[var(--sinsa-grey)] shadow-sm ring-1 ring-[var(--sinsa-navy)]/10">
-				No hay órdenes{data.filtro ? ' con este estado' : ''}. Crea una o corre el seed de demo.
+				{#if ocultarEjemplo && ordenes.length > 0}
+					No hay órdenes fuera de las de ejemplo{data.filtro ? ' con este estado' : ''}.
+					Desmarca «Ocultar órdenes de ejemplo» para ver las SEED.
+				{:else}
+					No hay órdenes{data.filtro ? ' con este estado' : ''}. Crea una o corre el seed de demo.
+				{/if}
 			</div>
 		{:else}
 			<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-[var(--sinsa-navy)]/10">
@@ -219,7 +241,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each ordenes as orden (orden.id)}
+						{#each ordenesVisibles as orden (orden.id)}
 							<tr class="border-t border-slate-100 hover:bg-slate-50/80">
 								<td class="px-4 py-3 font-medium text-[var(--sinsa-navy)]">{orden.folio}</td>
 								<td class="px-4 py-3 text-[var(--sinsa-grey)]">
